@@ -58,5 +58,12 @@ public final class ModelBoneApplier {
         if (position != null) {
             part.offsetPos(new Vector3f(position.x(), position.y(), position.z()));
         }
+
+        Vec3f scale = sample.scale(bone);
+        if (scale != null) {
+            // offsetScale adds to the part's existing scale (default 1.0), so a channel value of
+            // 1.0 (unchanged) must offset by 0.
+            part.offsetScale(new Vector3f(scale.x() - 1f, scale.y() - 1f, scale.z() - 1f));
+        }
     }
 }

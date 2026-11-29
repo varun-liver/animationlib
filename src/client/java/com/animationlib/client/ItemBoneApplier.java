@@ -41,5 +41,10 @@ public final class ItemBoneApplier {
                     (float) Math.toRadians(rotation.y()),
                     (float) Math.toRadians(rotation.z())));
         }
+
+        Vec3f scale = sample.scale(bone);
+        if (scale != null) {
+            poseStack.scale(scale.x(), scale.y(), scale.z());
+        }
     }
 }

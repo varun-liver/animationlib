@@ -133,6 +133,11 @@ public final class AnimationPlayerImpl {
             return channel(bone, BoneAnimation::position);
         }
 
+        /** The bone's scale multiplier (1.0 = unchanged), or {@code null} if it has no scale channel. */
+        public Vec3f scale(String bone) {
+            return channel(bone, BoneAnimation::scale);
+        }
+
         private Vec3f channel(String bone, Function<BoneAnimation, com.animationlib.api.BoneChannel> selector) {
             BoneAnimation boneAnimation = data.bones().get(bone);
             return boneAnimation == null ? null : AnimationSampler.sample(selector.apply(boneAnimation), time);
