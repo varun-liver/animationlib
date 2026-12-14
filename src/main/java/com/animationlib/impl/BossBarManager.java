@@ -16,7 +16,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -208,7 +207,7 @@ public final class BossBarManager {
 
     private static void update(Bar bar) {
         LivingEntity entity = bar.entity;
-        bar.event.setProgress(Mth.clamp(entity.getHealth() / entity.getMaxHealth(), 0.0f, 1.0f));
+        bar.event.setProgress(Math.clamp(entity.getHealth() / entity.getMaxHealth(), 0.0f, 1.0f));
 
         Set<ServerPlayer> viewers = new HashSet<>(PlayerLookup.tracking(entity));
         if (entity instanceof ServerPlayer self) {

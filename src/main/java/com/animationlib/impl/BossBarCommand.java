@@ -9,10 +9,10 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.LivingEntity;
@@ -49,13 +49,13 @@ public final class BossBarCommand {
     public static void init() {
         CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, environment) ->
                 dispatcher.register(Commands.literal("animationbossbar")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(Permissions.COMMANDS_GAMEMASTER))
                         .then(Commands.literal("show")
                                 .then(Commands.argument("id", StringArgumentType.word())
                                         .suggests(BossBarCommand::suggestIds)
                                         .then(Commands.argument("target", EntityArgument.entity())
                                                 .then(Commands.argument("color", StringArgumentType.word())
-                                                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(
+                                                        .suggests((context, builder) -> Suggest.suggest(
                                                                 Arrays.stream(BossEvent.BossBarColor.values())
                                                                         .map(BossEvent.BossBarColor::getName), builder))
                                                         .then(Commands.literal("none")
@@ -119,6 +119,6 @@ public final class BossBarCommand {
 
     private static CompletableFuture<Suggestions> suggestIds(CommandContext<CommandSourceStack> context,
                                                              SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(BossBarManager.ids(), builder);
+        return Suggest.suggest(BossBarManager.ids(), builder);
     }
 }

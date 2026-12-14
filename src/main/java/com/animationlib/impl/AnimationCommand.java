@@ -7,10 +7,10 @@ import com.mojang.brigadier.context.CommandContext;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 
@@ -38,11 +38,11 @@ public final class AnimationCommand {
     public static void init() {
         CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, environment) ->
                 dispatcher.register(Commands.literal("animation")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(Permissions.COMMANDS_GAMEMASTER))
                         .then(Commands.literal("play")
                                 .then(Commands.argument("targets", EntityArgument.entities())
                                         .then(Commands.argument("id", IdentifierArgument.id())
-                                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(
+                                                .suggests((context, builder) -> Suggest.suggest(
                                                         Stream.concat(AnimationRegistry.ids().stream(),
                                                                         Animation.registeredIds().stream())
                                                                 .distinct().map(Identifier::toString), builder))
