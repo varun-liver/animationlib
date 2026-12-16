@@ -1,7 +1,6 @@
 package com.animationlib.impl;
 
 import com.animationlib.api.BossBar;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
@@ -11,7 +10,9 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.BossEvent;
@@ -49,30 +50,30 @@ public final class BossBarCommand {
     public static void init() {
         CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, environment) ->
                 dispatcher.register(Commands.literal("animationbossbar")
-                        .requires(Commands.hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                        .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                         .then(Commands.literal("show")
-                                .then(Commands.argument("id", StringArgumentType.word())
-                                        .suggests(BossBarCommand::suggestIds)
+                                .then(Commands.argument("id", StringArgument.word())
+                                        .suggests(Suggest.provider(BossBarCommand::suggestIds))
                                         .then(Commands.argument("target", EntityArgument.entity())
-                                                .then(Commands.argument("color", StringArgumentType.word())
-                                                        .suggests((context, builder) -> Suggest.suggest(
+                                                .then(Commands.argument("color", StringArgument.word())
+                                                        .suggests(Suggest.provider(builder -> Suggest.suggest(
                                                                 Arrays.stream(BossEvent.BossBarColor.values())
-                                                                        .map(BossEvent.BossBarColor::getName), builder))
+                                                                        .map(BossEvent.BossBarColor::getName), builder)))
                                                         .then(Commands.literal("none")
-                                                                .then(Commands.argument("title", StringArgumentType.greedyString())
+                                                                .then(Commands.argument("title", StringArgument.greedyString())
                                                                         .executes(BossBarCommand::show)))
                                                         .then(Commands.argument("image", IdentifierArgument.id())
-                                                                .then(Commands.argument("title", StringArgumentType.greedyString())
+                                                                .then(Commands.argument("title", StringArgument.greedyString())
                                                                         .executes(BossBarCommand::show)))))))
                         .then(Commands.literal("remove")
-                                .then(Commands.argument("id", StringArgumentType.word())
-                                        .suggests(BossBarCommand::suggestIds)
+                                .then(Commands.argument("id", StringArgument.word())
+                                        .suggests(Suggest.provider(BossBarCommand::suggestIds))
                                         .executes(BossBarCommand::remove)))));
     }
 
     private static int show(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
-        String colorArg = StringArgumentType.getString(context, "color");
+        String colorArg = StringArgument.getString(context, "color");
         BossEvent.BossBarColor color;
         int rgb;
         Matcher hex = RGB_HEX.matcher(colorArg);
@@ -92,8 +93,8 @@ public final class BossBarCommand {
             }
         }
 
-        String id = StringArgumentType.getString(context, "id");
-        String title = StringArgumentType.getString(context, "title");
+        String id = StringArgument.getString(context, "id");
+        String title = StringArgument.getString(context, "title");
         if (!(EntityArgument.getEntity(context, "target") instanceof LivingEntity entity)) {
             source.sendFailure(Component.literal("That entity is not alive, so it has no health to show"));
             return 0;
@@ -108,7 +109,7 @@ public final class BossBarCommand {
     }
 
     private static int remove(CommandContext<CommandSourceStack> context) {
-        String id = StringArgumentType.getString(context, "id");
+        String id = StringArgument.getString(context, "id");
         if (!BossBar.remove(id)) {
             context.getSource().sendFailure(Component.literal("No boss bar with id " + id));
             return 0;
@@ -117,8 +118,7 @@ public final class BossBarCommand {
         return 1;
     }
 
-    private static CompletableFuture<Suggestions> suggestIds(CommandContext<CommandSourceStack> context,
-                                                             SuggestionsBuilder builder) {
+    private static CompletableFuture<Suggestions> suggestIds(SuggestionsBuilder builder) {
         return Suggest.suggest(BossBarManager.ids(), builder);
     }
 }

@@ -4,7 +4,11 @@ import com.animationlib.api.AnimationPlayer;
 import com.animationlib.impl.AnimationCommand;
 import com.animationlib.impl.BossBarCommand;
 import com.animationlib.impl.BossBarManager;
+import com.animationlib.impl.HudCommand;
+import com.animationlib.impl.HudSender;
 import com.animationlib.impl.net.BossBarImagePayload;
+import com.animationlib.impl.net.HudRemovePayload;
+import com.animationlib.impl.net.HudShowPayload;
 import com.animationlib.impl.net.PlayAnimationPayload;
 import com.animationlib.impl.net.StopAnimationPayload;
 import net.fabricmc.api.ModInitializer;
@@ -21,6 +25,11 @@ public class Animationlib implements ModInitializer {
         AnimationCommand.init();
         BossBarManager.init();
         BossBarCommand.init();
+        HudSender.init();
+        HudCommand.init();
+
+        PayloadTypeRegistry.clientboundPlay().register(HudShowPayload.TYPE, HudShowPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(HudRemovePayload.TYPE, HudRemovePayload.CODEC);
 
         PayloadTypeRegistry.serverboundPlay().register(PlayAnimationPayload.TYPE, PlayAnimationPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(PlayAnimationPayload.TYPE, PlayAnimationPayload.CODEC);

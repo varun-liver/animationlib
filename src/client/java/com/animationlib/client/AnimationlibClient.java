@@ -22,6 +22,8 @@ public class AnimationlibClient implements ClientModInitializer {
 
         AnimationPlayerImpl.setClientSender(ClientPlayNetworking::send);
         ActionBarDisplay.init();
+        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(HudDisplay.INSTANCE);
+        HudDisplay.INSTANCE.init();
 
         AnimationSounds.init();
         LocalAudio.setHandlers(AnimationSounds::playLocal, AnimationSounds::stopLocal);

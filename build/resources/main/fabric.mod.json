@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "animationlib",
-  "version": "1.6.0+mc26.3",
+  "version": "1.7.0+mc26.4",
   "name": "animationlib",
   "icon": "assets/animationlib/icon.png",
   "description": "API library for other mods to build custom animations on top of.",
@@ -34,8 +34,8 @@
     }
   ],
   "depends": {
-    "fabricloader": ">=0.19.5",
+    "fabricloader": ">=0.20.1",
     "fabric-api": "*",
-    "minecraft": "26.3"
+    "minecraft": "26.4"
   }
 }

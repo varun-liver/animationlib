@@ -3,7 +3,7 @@ package com.animationlib.client;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -132,11 +132,11 @@ public final class BossBarImages implements SimpleSynchronousResourceReloadListe
         // bar. They sit side by side rather than overlapping, so draw order can't hide the fill.
         int fillSource = Math.round(fill * (float) image.width() / BAR_WIDTH);
         if (fill > 0) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, image.texture(), x, y, 0.0f, 0.0f, fill, height,
+            graphics.blit(GuiPipeline.TEXTURED, image.texture(), x, y, 0.0f, 0.0f, fill, height,
                     Math.max(1, fillSource), image.height(), image.width(), image.height(), fullTint);
         }
         if (fill < BAR_WIDTH) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, image.texture(), x + fill, y, (float) fillSource, 0.0f,
+            graphics.blit(GuiPipeline.TEXTURED, image.texture(), x + fill, y, (float) fillSource, 0.0f,
                     BAR_WIDTH - fill, height, Math.max(1, image.width() - fillSource), image.height(),
                     image.width(), image.height(), dimTint);
         }

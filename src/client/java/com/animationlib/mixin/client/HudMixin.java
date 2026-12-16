@@ -1,7 +1,6 @@
 package com.animationlib.mixin.client;
 
 import com.animationlib.impl.AnimationPlayerImpl;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
@@ -18,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Hud.class)
 abstract class HudMixin {
     @Inject(method = "extractHotbarAndDecorations", at = @At("HEAD"), cancellable = true)
-    private void animationlib$hideHotbar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void animationlib$hideHotbar(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && AnimationPlayerImpl.sample(player.getId())
                 .map(AnimationPlayerImpl.Sample::hideInventory).orElse(false)) {

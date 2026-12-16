@@ -28,15 +28,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 abstract class ItemInHandRendererMixin {
-    @Inject(method = "renderPlayerArm", at = @At("HEAD"))
+    @Inject(method = "submitPlayerArm", at = @At("HEAD"))
     private void animationlib$pushBareArm(PoseStack poseStack, SubmitNodeCollector collector, int light,
-            float partialTicks, float equipProgress, HumanoidArm arm, PlayerRenderState state, CallbackInfo ci) {
+            float equipProgress, float swingProgress, InteractionHand hand, HumanoidArm arm, PlayerRenderState state,
+            CallbackInfo ci) {
         animationlib$pushArmPose(poseStack, arm);
     }
 
-    @Inject(method = "renderPlayerArm", at = @At("RETURN"))
+    @Inject(method = "submitPlayerArm", at = @At("RETURN"))
     private void animationlib$popBareArm(PoseStack poseStack, SubmitNodeCollector collector, int light,
-            float partialTicks, float equipProgress, HumanoidArm arm, PlayerRenderState state, CallbackInfo ci) {
+            float equipProgress, float swingProgress, InteractionHand hand, HumanoidArm arm, PlayerRenderState state,
+            CallbackInfo ci) {
         poseStack.popPose();
     }
 

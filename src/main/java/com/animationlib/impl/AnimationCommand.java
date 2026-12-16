@@ -10,6 +10,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
@@ -38,14 +39,14 @@ public final class AnimationCommand {
     public static void init() {
         CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, environment) ->
                 dispatcher.register(Commands.literal("animation")
-                        .requires(Commands.hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                        .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                         .then(Commands.literal("play")
                                 .then(Commands.argument("targets", EntityArgument.entities())
                                         .then(Commands.argument("id", IdentifierArgument.id())
-                                                .suggests((context, builder) -> Suggest.suggest(
+                                                .suggests(Suggest.provider(builder -> Suggest.suggest(
                                                         Stream.concat(AnimationRegistry.ids().stream(),
                                                                         Animation.registeredIds().stream())
-                                                                .distinct().map(Identifier::toString), builder))
+                                                                .distinct().map(Identifier::toString), builder)))
                                                 .executes(context -> play(context, false))
                                                 .then(Commands.literal("thirdperson")
                                                         .executes(context -> play(context, true))))))
