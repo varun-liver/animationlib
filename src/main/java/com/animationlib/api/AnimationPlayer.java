@@ -107,7 +107,7 @@ public final class AnimationPlayer {
         return AnimationPlayerImpl.isPlaying(entity.getId(), animationId);
     }
 
-    private static void broadcast(Entity entity, CustomPacketPayload payload) {
+    static void broadcast(Entity entity, CustomPacketPayload payload) {
         if (entity instanceof ServerPlayer self) {
             ServerPlayNetworking.send(self, payload);
         }

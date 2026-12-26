@@ -3,6 +3,9 @@ package com.animationlib.client;
 import com.animationlib.impl.AnimationLoader;
 import com.animationlib.impl.AnimationPlayerImpl;
 import com.animationlib.impl.LocalAudio;
+import com.animationlib.api.Vec3f;
+import com.animationlib.impl.net.BoneMovePayload;
+import com.animationlib.impl.net.BoneRotatePayload;
 import com.animationlib.impl.net.BossBarImagePayload;
 import com.animationlib.impl.net.PlayAnimationPayload;
 import com.animationlib.impl.net.StopAnimationPayload;
@@ -46,6 +49,12 @@ public class AnimationlibClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(BossBarImagePayload.TYPE, (payload, context) ->
                 BossBarImages.set(payload.barId(), payload.resolvedImage(), payload.rgb()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> BossBarImages.clear());
+        ClientPlayNetworking.registerGlobalReceiver(BoneMovePayload.TYPE, (payload, context) ->
+                BoneMoves.setMove(payload.entityId(), payload.bone(), new Vec3f(payload.x(), payload.y(), payload.z())));
+        ClientPlayNetworking.registerGlobalReceiver(BoneRotatePayload.TYPE, (payload, context) ->
+                BoneMoves.setRotation(payload.entityId(), payload.bone(),
+                        new Vec3f(payload.x(), payload.y(), payload.z())));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> BoneMoves.clear());
         ClientPlayNetworking.registerGlobalReceiver(StopAnimationPayload.TYPE, (payload, context) -> {
             AnimationPlayerImpl.stop(payload.entityId());
             AnimationSounds.stop(payload.entityId());

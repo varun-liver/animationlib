@@ -1,5 +1,7 @@
 package com.animationlib.api;
 
+import com.animationlib.impl.net.BoneMovePayload;
+import com.animationlib.impl.net.BoneRotatePayload;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
@@ -40,6 +42,47 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class Animation {
     /** The last inventory slot {@link #itemNum} can pick: 0-8 is the hotbar, 9-35 the rest. */
     public static final int MAX_ITEM_NUM = 35;
+
+    /** Things to do to an entity's model, with or without an animation playing. */
+    public static final class Animate {
+        private Animate() {
+        }
+
+        /**
+         * Moves {@code bone} of {@code entity}'s model by ({@code x}, {@code y}, {@code z}), in the
+         * same units as an animation's {@code position} channel, on top of any animation playing
+         * and until it's moved again. Moving it by (0, 0, 0) puts it back. The bone is matched by
+         * name against the entity's model like an animation's bones, so a name the model lacks
+         * does nothing.
+         *
+         * <p>Call this on the logical server: everyone tracking {@code entity} (and the entity
+         * itself, if it's a player) sees the move. Not saved: it's forgotten when a player leaves
+         * the world.
+         *
+         * @throws IllegalStateException if called on the logical client
+         */
+        public static void move(Entity entity, String bone, float x, float y, float z) {
+            if (entity.level().isClientSide()) {
+                throw new IllegalStateException("Animation.Animate.move must be called on the server");
+            }
+            AnimationPlayer.broadcast(entity, new BoneMovePayload(entity.getId(), bone, x, y, z));
+        }
+
+        /**
+         * Turns {@code bone} of {@code entity}'s model by ({@code x}, {@code y}, {@code z})
+         * degrees, on top of any animation playing and until it's rotated again. Rotating it by
+         * (0, 0, 0) puts it back. Otherwise works like {@link #move}: call it on the logical
+         * server, the bone is matched by name, and it isn't saved.
+         *
+         * @throws IllegalStateException if called on the logical client
+         */
+        public static void rotate(Entity entity, String bone, float x, float y, float z) {
+            if (entity.level().isClientSide()) {
+                throw new IllegalStateException("Animation.Animate.rotate must be called on the server");
+            }
+            AnimationPlayer.broadcast(entity, new BoneRotatePayload(entity.getId(), bone, x, y, z));
+        }
+    }
 
     private final Identifier id;
 

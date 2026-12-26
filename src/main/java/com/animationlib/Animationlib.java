@@ -6,6 +6,8 @@ import com.animationlib.impl.BossBarCommand;
 import com.animationlib.impl.BossBarManager;
 import com.animationlib.impl.HudCommand;
 import com.animationlib.impl.HudSender;
+import com.animationlib.impl.net.BoneMovePayload;
+import com.animationlib.impl.net.BoneRotatePayload;
 import com.animationlib.impl.net.BossBarImagePayload;
 import com.animationlib.impl.net.HudRemovePayload;
 import com.animationlib.impl.net.HudShowPayload;
@@ -36,6 +38,8 @@ public class Animationlib implements ModInitializer {
         PayloadTypeRegistry.serverboundPlay().register(StopAnimationPayload.TYPE, StopAnimationPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(StopAnimationPayload.TYPE, StopAnimationPayload.CODEC);
 
+        PayloadTypeRegistry.clientboundPlay().register(BoneMovePayload.TYPE, BoneMovePayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(BoneRotatePayload.TYPE, BoneRotatePayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(BossBarImagePayload.TYPE, BossBarImagePayload.CODEC);
 
         ServerPlayNetworking.registerGlobalReceiver(PlayAnimationPayload.TYPE, (payload, context) -> {

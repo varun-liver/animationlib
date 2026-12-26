@@ -42,6 +42,21 @@ public final class ModelBoneApplier {
                         MissingBoneWarnings.warnOnce(entityId, bone, modelName);
                     }
                 }));
+
+        // Bones moved and rotated with Animation.Animate, on top of whatever the animation does.
+        BoneMoves.moves(entityId).forEach((bone, offset) -> {
+            ModelPart part = ModelBones.find(root, bone);
+            if (part != null) {
+                part.offsetPos(new Vector3f(offset.x(), offset.y(), offset.z()));
+            }
+        });
+        BoneMoves.rotations(entityId).forEach((bone, degrees) -> {
+            ModelPart part = ModelBones.find(root, bone);
+            if (part != null) {
+                part.offsetRotation(new Vector3f((float) Math.toRadians(degrees.x()),
+                        (float) Math.toRadians(degrees.y()), (float) Math.toRadians(degrees.z())));
+            }
+        });
     }
 
     private static void applyBone(ModelPart part, AnimationPlayerImpl.Sample sample, String bone) {
