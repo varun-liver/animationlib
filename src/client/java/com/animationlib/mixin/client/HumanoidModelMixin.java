@@ -2,6 +2,7 @@ package com.animationlib.mixin.client;
 
 import com.animationlib.api.Vec3f;
 import com.animationlib.client.BoneLookAt;
+import com.animationlib.client.BoneMoves;
 import com.animationlib.client.MissingBoneWarnings;
 import com.animationlib.client.ModelBones;
 import com.animationlib.client.RenderStateEntityId;
@@ -58,6 +59,7 @@ abstract class HumanoidModelMixin<T extends HumanoidRenderState> {
                         MissingBoneWarnings.warnOnce(entityId, bone, "HumanoidModel");
                     }
                 }));
+        BoneMoves.applyTo(root, entityId);
     }
 
     private static void animationlib$applyBone(ModelPart part, AnimationPlayerImpl.Sample sample, String bone) {

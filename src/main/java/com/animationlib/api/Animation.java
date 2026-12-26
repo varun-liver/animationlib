@@ -62,10 +62,25 @@ public final class Animation {
          * @throws IllegalStateException if called on the logical client
          */
         public static void move(Entity entity, String bone, float x, float y, float z) {
+            move(entity, bone, x, y, z, 0.0f);
+        }
+
+        /**
+         * Like {@link #move(Entity, String, float, float, float)}, but slides the bone there over
+         * {@code seconds}, in a straight line from wherever it is now. Moving it again before it
+         * arrives starts from where it had got to. 0 or less moves it at once.
+         *
+         * <p>In the model's own axes, so a positive {@code y} moves the bone down and a negative
+         * one up.
+         *
+         * @throws IllegalStateException if called on the logical client
+         */
+        public static void move(Entity entity, String bone, float x, float y, float z, float seconds) {
             if (entity.level().isClientSide()) {
                 throw new IllegalStateException("Animation.Animate.move must be called on the server");
             }
-            AnimationPlayer.broadcast(entity, new BoneMovePayload(entity.getId(), bone, x, y, z));
+            AnimationPlayer.broadcast(entity,
+                    new BoneMovePayload(entity.getId(), bone, x, y, z, Math.max(0.0f, seconds)));
         }
 
         /**

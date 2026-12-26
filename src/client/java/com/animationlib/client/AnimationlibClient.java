@@ -28,6 +28,7 @@ public class AnimationlibClient implements ClientModInitializer {
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(HudDisplay.INSTANCE);
         HudDisplay.INSTANCE.init();
 
+        KeyPressWatcher.init();
         AnimationSounds.init();
         LocalAudio.setHandlers(AnimationSounds::playLocal, AnimationSounds::stopLocal);
 
@@ -50,7 +51,8 @@ public class AnimationlibClient implements ClientModInitializer {
                 BossBarImages.set(payload.barId(), payload.resolvedImage(), payload.rgb()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> BossBarImages.clear());
         ClientPlayNetworking.registerGlobalReceiver(BoneMovePayload.TYPE, (payload, context) ->
-                BoneMoves.setMove(payload.entityId(), payload.bone(), new Vec3f(payload.x(), payload.y(), payload.z())));
+                BoneMoves.setMove(payload.entityId(), payload.bone(), new Vec3f(payload.x(), payload.y(), payload.z()),
+                        payload.seconds()));
         ClientPlayNetworking.registerGlobalReceiver(BoneRotatePayload.TYPE, (payload, context) ->
                 BoneMoves.setRotation(payload.entityId(), payload.bone(),
                         new Vec3f(payload.x(), payload.y(), payload.z())));
