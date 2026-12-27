@@ -32,34 +32,33 @@ public final class BoneMoves {
     }
 
     private static final Map<Integer, Map<String, Move>> MOVES = new ConcurrentHashMap<>();
-    private static final Map<Integer, Map<String, Vec3f>> ROTATIONS = new ConcurrentHashMap<>();
+    private static final Map<Integer, Map<String, Move>> ROTATIONS = new ConcurrentHashMap<>();
 
     private BoneMoves() {
     }
 
     /** Slides the bone to {@code target} over {@code seconds}, from wherever it is now. */
     static void setMove(int entityId, String bone, Vec3f target, float seconds) {
+        set(MOVES, entityId, bone, target, seconds);
+    }
+
+    /** Turns the bone to {@code degrees} over {@code seconds}, from wherever it is now. */
+    static void setRotation(int entityId, String bone, Vec3f degrees, float seconds) {
+        set(ROTATIONS, entityId, bone, degrees, seconds);
+    }
+
+    private static void set(Map<Integer, Map<String, Move>> all, int entityId, String bone, Vec3f target,
+                            float seconds) {
         long now = System.nanoTime();
-        Map<String, Move> bones = MOVES.computeIfAbsent(entityId, id -> new ConcurrentHashMap<>());
+        Map<String, Move> bones = all.computeIfAbsent(entityId, id -> new ConcurrentHashMap<>());
         Move old = bones.get(bone);
         Vec3f from = old != null ? old.at(now) : ZERO;
         bones.put(bone, new Move(from, target, now, Math.round(seconds * 1.0e9f)));
     }
 
-    static void setRotation(int entityId, String bone, Vec3f degrees) {
-        if (degrees.x() == 0f && degrees.y() == 0f && degrees.z() == 0f) {
-            ROTATIONS.computeIfPresent(entityId, (id, bones) -> {
-                bones.remove(bone);
-                return bones.isEmpty() ? null : bones;
-            });
-        } else {
-            ROTATIONS.computeIfAbsent(entityId, id -> new ConcurrentHashMap<>()).put(bone, degrees);
-        }
-    }
-
-    /** Where each moved bone is right now. A bone that has arrived back at (0, 0, 0) is forgotten. */
-    static Map<String, Vec3f> moves(int entityId) {
-        Map<String, Move> bones = MOVES.get(entityId);
+    /** Where each bone is right now. One that has arrived back at (0, 0, 0) is forgotten. */
+    private static Map<String, Vec3f> current(Map<Integer, Map<String, Move>> all, int entityId) {
+        Map<String, Move> bones = all.get(entityId);
         if (bones == null) {
             return Map.of();
         }
@@ -74,7 +73,7 @@ public final class BoneMoves {
             }
         });
         if (bones.isEmpty()) {
-            MOVES.remove(entityId, bones);
+            all.remove(entityId, bones);
         }
         return positions;
     }
@@ -85,23 +84,19 @@ public final class BoneMoves {
      * after any animation has been applied.
      */
     public static void applyTo(ModelPart root, int entityId) {
-        moves(entityId).forEach((bone, offset) -> {
+        current(MOVES, entityId).forEach((bone, offset) -> {
             ModelPart part = ModelBones.find(root, bone);
             if (part != null) {
                 part.offsetPos(new Vector3f(offset.x(), offset.y(), offset.z()));
             }
         });
-        rotations(entityId).forEach((bone, degrees) -> {
+        current(ROTATIONS, entityId).forEach((bone, degrees) -> {
             ModelPart part = ModelBones.find(root, bone);
             if (part != null) {
                 part.offsetRotation(new Vector3f((float) Math.toRadians(degrees.x()),
                         (float) Math.toRadians(degrees.y()), (float) Math.toRadians(degrees.z())));
             }
         });
-    }
-
-    static Map<String, Vec3f> rotations(int entityId) {
-        return ROTATIONS.getOrDefault(entityId, Map.of());
     }
 
     static void clear() {

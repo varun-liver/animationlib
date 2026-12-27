@@ -92,10 +92,22 @@ public final class Animation {
          * @throws IllegalStateException if called on the logical client
          */
         public static void rotate(Entity entity, String bone, float x, float y, float z) {
+            rotate(entity, bone, x, y, z, 0.0f);
+        }
+
+        /**
+         * Like {@link #rotate(Entity, String, float, float, float)}, but turns the bone over
+         * {@code seconds}, steadily, from the angle it's at now. Rotating it again before it
+         * arrives starts from where it had got to. 0 or less turns it at once.
+         *
+         * @throws IllegalStateException if called on the logical client
+         */
+        public static void rotate(Entity entity, String bone, float x, float y, float z, float seconds) {
             if (entity.level().isClientSide()) {
                 throw new IllegalStateException("Animation.Animate.rotate must be called on the server");
             }
-            AnimationPlayer.broadcast(entity, new BoneRotatePayload(entity.getId(), bone, x, y, z));
+            AnimationPlayer.broadcast(entity,
+                    new BoneRotatePayload(entity.getId(), bone, x, y, z, Math.max(0.0f, seconds)));
         }
     }
 

@@ -55,7 +55,7 @@ public class AnimationlibClient implements ClientModInitializer {
                         payload.seconds()));
         ClientPlayNetworking.registerGlobalReceiver(BoneRotatePayload.TYPE, (payload, context) ->
                 BoneMoves.setRotation(payload.entityId(), payload.bone(),
-                        new Vec3f(payload.x(), payload.y(), payload.z())));
+                        new Vec3f(payload.x(), payload.y(), payload.z()), payload.seconds()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> BoneMoves.clear());
         ClientPlayNetworking.registerGlobalReceiver(StopAnimationPayload.TYPE, (payload, context) -> {
             AnimationPlayerImpl.stop(payload.entityId());
