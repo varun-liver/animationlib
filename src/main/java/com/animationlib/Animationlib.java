@@ -19,6 +19,7 @@ import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import com.animationlib.impl.BlockLeftClicks;
 
 public class Animationlib implements ModInitializer {
 
@@ -29,7 +30,8 @@ public class Animationlib implements ModInitializer {
         BossBarCommand.init();
         HudSender.init();
         HudCommand.init();
-
+        BlockLeftClicks.register();
+        
         PayloadTypeRegistry.clientboundPlay().register(HudShowPayload.TYPE, HudShowPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(HudRemovePayload.TYPE, HudRemovePayload.CODEC);
 

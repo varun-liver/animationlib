@@ -4,6 +4,13 @@ import com.animationlib.impl.KeyPresses;
 
 import java.util.Objects;
 
+import com.animationlib.impl.BlockLeftClicks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.block.Block;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 /** Things that run your code when something happens. Only {@link KeyPress} so far. */
 public final class Trigger {
     private Trigger() {
@@ -56,4 +63,19 @@ public final class Trigger {
             return KeyPresses.id(id);
         }
     }
+    
+    public static final class BlockLeftClick {
+    private BlockLeftClick() {
+    }
+
+    public static void init(String id, BlockPos pos, Runnable code) {
+        BlockLeftClicks.init(id, pos, code);
+    }
+    public static void init(String id, Block block, Runnable code) {
+    BlockLeftClicks.init(id, block, code);
+}
+    public static boolean remove(String id) {
+        return BlockLeftClicks.remove(id);
+    }
+}
 }
