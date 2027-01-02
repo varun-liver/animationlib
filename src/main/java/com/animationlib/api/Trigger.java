@@ -6,11 +6,9 @@ import java.util.Objects;
 
 import com.animationlib.impl.BlockLeftClicks;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
-import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import com.animationlib.impl.BlockRightClicks;
 /** Things that run your code when something happens. Only {@link KeyPress} so far. */
 public final class Trigger {
     private Trigger() {
@@ -77,5 +75,27 @@ public final class Trigger {
     public static boolean remove(String id) {
         return BlockLeftClicks.remove(id);
     }
+    
+}
+    public static final class BlockRightClick {
+    private BlockRightClick() {
+    }
+
+    public static void init(String id, BlockPos pos, Runnable code) {
+        BlockRightClicks.init(id, pos, code);
+    }
+
+    public static void init(String id, Block block, Runnable code) {
+        BlockRightClicks.init(id, block, code);
+    }
+
+    public static void init(String id, TagKey<Block> tag, Runnable code) {
+        BlockRightClicks.init(id, tag, code);
+    }
+
+    public static boolean remove(String id) {
+        return BlockRightClicks.remove(id);
+    }
 }
 }
+
