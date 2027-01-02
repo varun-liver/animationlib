@@ -42,6 +42,9 @@ public final class BlockLeftClicks {
 public static void init(String id, Block block, Runnable code) {
     ENTRIES.put(id, new Entry((level, clicked) -> level.getBlockState(clicked).is(block), code));
 }
+public static void init(String id, Runnable code) {
+    ENTRIES.put(id, new Entry((level,clicked) -> true, code));
+}
 
     public static boolean remove(String id) {
         return ENTRIES.remove(id) != null;

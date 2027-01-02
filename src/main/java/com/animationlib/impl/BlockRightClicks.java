@@ -47,6 +47,9 @@ public final class BlockRightClicks {
     public static void init(String id, TagKey<Block> tag, Runnable code) {
         ENTRIES.put(id, new Entry((level, clicked) -> level.getBlockState(clicked).is(tag), code));
     }
+    public static void init(String id, Runnable code) {
+    ENTRIES.put(id, new Entry((level, clicked) -> true, code));
+    }
 
     public static boolean remove(String id) {
         return ENTRIES.remove(id) != null;

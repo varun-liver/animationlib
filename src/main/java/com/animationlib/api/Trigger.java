@@ -72,6 +72,9 @@ public final class Trigger {
     public static void init(String id, Block block, Runnable code) {
     BlockLeftClicks.init(id, block, code);
 }
+public static void init(String id, Runnable code) {
+    BlockLeftClicks.init(id, code);
+}
     public static boolean remove(String id) {
         return BlockLeftClicks.remove(id);
     }
@@ -92,7 +95,9 @@ public final class Trigger {
     public static void init(String id, TagKey<Block> tag, Runnable code) {
         BlockRightClicks.init(id, tag, code);
     }
-
+    public static void init(String id, Runnable code) {
+    BlockRightClicks.init(id, code);
+    }
     public static boolean remove(String id) {
         return BlockRightClicks.remove(id);
     }
